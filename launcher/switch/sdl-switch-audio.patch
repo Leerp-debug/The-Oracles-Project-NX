@@ -1,8 +1,16 @@
 diff --git a/src/audio/switch/SDL_switchaudio.c b/src/audio/switch/SDL_switchaudio.c
-index 83c0d7c..43fd4b6 100644
+index 83c0d7c385..c57776fe5a 100644
 --- a/src/audio/switch/SDL_switchaudio.c
 +++ b/src/audio/switch/SDL_switchaudio.c
-@@ -142,14 +142,18 @@ static bool SWITCHAUDIO_PlayDevice(SDL_AudioDevice *device, const Uint8 *buffer,
+@@ -80,6 +80,7 @@ static bool SWITCHAUDIO_OpenDevice(SDL_AudioDevice *device)
+ 
+     device->spec.format = test_format;
+ 
++    device->spec.freq = 48000;
+     SDL_UpdatedAudioDeviceFormat(device);
+ 
+     if (device->buffer_size >= SDL_MAX_UINT32 / 2) {
+@@ -142,14 +143,18 @@ static bool SWITCHAUDIO_PlayDevice(SDL_AudioDevice *device, const Uint8 *buffer,
          memcpy(ptr, device->hidden->buffer_tmp, device->buffer_size);
          armDCacheFlush(ptr, device->buffer_size);
          audrvVoiceAddWaveBuf(&device->hidden->driver, 0, &device->hidden->buffer[current]);
@@ -23,7 +31,7 @@ index 83c0d7c..43fd4b6 100644
              audrvUpdate(&device->hidden->driver);
              audrenWaitFrame();
          }
-@@ -161,7 +165,7 @@ static bool SWITCHAUDIO_PlayDevice(SDL_AudioDevice *device, const Uint8 *buffer,
+@@ -161,7 +166,7 @@ static bool SWITCHAUDIO_PlayDevice(SDL_AudioDevice *device, const Uint8 *buffer,
                  break;
              }
          }
