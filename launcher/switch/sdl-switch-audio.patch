@@ -1,8 +1,8 @@
 diff --git a/src/audio/switch/SDL_switchaudio.c b/src/audio/switch/SDL_switchaudio.c
-index 83c0d7c385..c57776fe5a 100644
+index 83c0d7c385..052076d0c5 100644
 --- a/src/audio/switch/SDL_switchaudio.c
 +++ b/src/audio/switch/SDL_switchaudio.c
-@@ -80,6 +80,7 @@ static bool SWITCHAUDIO_OpenDevice(SDL_AudioDevice *device)
+@@ -80,22 +80,24 @@ static bool SWITCHAUDIO_OpenDevice(SDL_AudioDevice *device)
  
      device->spec.format = test_format;
  
@@ -10,33 +10,152 @@ index 83c0d7c385..c57776fe5a 100644
      SDL_UpdatedAudioDeviceFormat(device);
  
      if (device->buffer_size >= SDL_MAX_UINT32 / 2) {
-@@ -142,14 +143,18 @@ static bool SWITCHAUDIO_PlayDevice(SDL_AudioDevice *device, const Uint8 *buffer,
-         memcpy(ptr, device->hidden->buffer_tmp, device->buffer_size);
-         armDCacheFlush(ptr, device->buffer_size);
-         audrvVoiceAddWaveBuf(&device->hidden->driver, 0, &device->hidden->buffer[current]);
--    } else if (!audrvVoiceIsPlaying(&device->hidden->driver, 0)) {
-+    }
-+    /* A voice that ran out of buffers stops: start it again, or it stays silent from then on. */
-+    if (!audrvVoiceIsPlaying(&device->hidden->driver, 0)) {
-         audrvVoiceStart(&device->hidden->driver, 0);
+         return SDL_SetError("Mixing buffer is too large.");
      }
  
-     audrvUpdate(&device->hidden->driver);
+-    size = (u32)((device->buffer_size * 2) + 0xfff) & ~0xfff;
++    size = (u32)((device->buffer_size * SWITCHAUDIO_NBUF) + 0xfff) & ~0xfff;
+     device->hidden->pool = memalign(0x1000, size);
+-    for (int i = 0; i < 2; i++) {
++    for (int i = 0; i < SWITCHAUDIO_NBUF; i++) {
+         device->hidden->buffer[i].data_raw = device->hidden->pool;
+-        device->hidden->buffer[i].size = device->buffer_size * 2;
++        device->hidden->buffer[i].size = device->buffer_size * SWITCHAUDIO_NBUF;
+         device->hidden->buffer[i].start_sample_offset = i * device->sample_frames;
+         device->hidden->buffer[i].end_sample_offset = device->hidden->buffer[i].start_sample_offset + device->sample_frames;
+-        device->hidden->buffer_tmp = SDL_malloc(device->buffer_size);
+     }
  
-     if (current >= 0) {
++    device->hidden->buffer_tmp = SDL_malloc(device->buffer_size);
++
+     mpid = audrvMemPoolAdd(&device->hidden->driver, device->hidden->pool, size);
+     audrvMemPoolAttach(&device->hidden->driver, mpid);
+ 
+@@ -125,48 +127,40 @@ static bool SWITCHAUDIO_OpenDevice(SDL_AudioDevice *device)
+ 
+ static bool SWITCHAUDIO_PlayDevice(SDL_AudioDevice *device, const Uint8 *buffer, int buflen)
+ {
++    struct SDL_PrivateAudioData *hidden = device->hidden;
+     int current = -1;
+-    for (int i = 0; i < 2; i++) {
+-        if (device->hidden->buffer[i].state == AudioDriverWaveBufState_Free || device->hidden->buffer[i].state == AudioDriverWaveBufState_Done) {
+-            current = i;
+-            break;
+-        }
+-    }
+ 
+     /* paranoia */
+-    SDL_assert(buffer == device->hidden->buffer_tmp);
++    SDL_assert(buffer == hidden->buffer_tmp);
+     SDL_assert(buflen == device->buffer_size);
+ 
+-    if (current >= 0) {
+-        Uint8 *ptr = (Uint8 *)(device->hidden->pool + (current * device->buffer_size));
+-        memcpy(ptr, device->hidden->buffer_tmp, device->buffer_size);
+-        armDCacheFlush(ptr, device->buffer_size);
+-        audrvVoiceAddWaveBuf(&device->hidden->driver, 0, &device->hidden->buffer[current]);
+-    } else if (!audrvVoiceIsPlaying(&device->hidden->driver, 0)) {
+-        audrvVoiceStart(&device->hidden->driver, 0);
+-    }
+-
+-    audrvUpdate(&device->hidden->driver);
+-
+-    if (current >= 0) {
 -        while (device->hidden->buffer[current].state != AudioDriverWaveBufState_Playing) {
-+        /* Until the buffer is taken: Playing, or already Done when it was short. */
-+        while (device->hidden->buffer[current].state == AudioDriverWaveBufState_Waiting ||
-+               device->hidden->buffer[current].state == AudioDriverWaveBufState_Queued) {
-             audrvUpdate(&device->hidden->driver);
-             audrenWaitFrame();
-         }
-@@ -161,7 +166,7 @@ static bool SWITCHAUDIO_PlayDevice(SDL_AudioDevice *device, const Uint8 *buffer,
+-            audrvUpdate(&device->hidden->driver);
+-            audrenWaitFrame();
+-        }
+-    } else {
+-        current = -1;
+-        for (int i = 0; i < 2; i++) {
+-            if (device->hidden->buffer[i].state == AudioDriverWaveBufState_Playing) {
++    /* A ring of SWITCHAUDIO_NBUF buffers: this blocks only while all of them are queued or playing, so the audio
++     * thread can be late by SWITCHAUDIO_NBUF - 1 buffers before the voice runs dry. */
++    audrvUpdate(&hidden->driver);
++    for (;;) {
++        for (int i = 0; i < SWITCHAUDIO_NBUF; i++) {
++            if (hidden->buffer[i].state == AudioDriverWaveBufState_Free || hidden->buffer[i].state == AudioDriverWaveBufState_Done) {
+                 current = i;
                  break;
              }
          }
 -        while (device->hidden->buffer[current].state == AudioDriverWaveBufState_Playing) {
-+        while (current >= 0 && device->hidden->buffer[current].state == AudioDriverWaveBufState_Playing) {
-             audrvUpdate(&device->hidden->driver);
-             audrenWaitFrame();
+-            audrvUpdate(&device->hidden->driver);
+-            audrenWaitFrame();
++        if (current >= 0) {
++            break;
          }
++        audrenWaitFrame();
++        audrvUpdate(&hidden->driver);
+     }
+ 
++    Uint8 *ptr = (Uint8 *)(hidden->pool + (current * device->buffer_size));
++    memcpy(ptr, hidden->buffer_tmp, device->buffer_size);
++    armDCacheFlush(ptr, device->buffer_size);
++    audrvVoiceAddWaveBuf(&hidden->driver, 0, &hidden->buffer[current]);
++
++    /* A voice that ran out of buffers stops: start it again, or it stays silent from then on. */
++    if (!audrvVoiceIsPlaying(&hidden->driver, 0)) {
++        audrvVoiceStart(&hidden->driver, 0);
++    }
++    audrvUpdate(&hidden->driver);
+     return true;
+ }
+ 
+diff --git a/src/audio/switch/SDL_switchaudio.h b/src/audio/switch/SDL_switchaudio.h
+index b8107e5519..39e7cae0ea 100644
+--- a/src/audio/switch/SDL_switchaudio.h
++++ b/src/audio/switch/SDL_switchaudio.h
+@@ -26,10 +26,12 @@
+ 
+ #include <switch.h>
+ 
++#define SWITCHAUDIO_NBUF 4
++
+ struct SDL_PrivateAudioData
+ {
+     AudioDriver driver;
+-    AudioDriverWaveBuf buffer[2];
++    AudioDriverWaveBuf buffer[SWITCHAUDIO_NBUF];
+     void *buffer_tmp;
+     void *pool;
+     bool audr_device;
+diff --git a/src/video/switch/SDL_switchkeyboard.c b/src/video/switch/SDL_switchkeyboard.c
+index 13032323fc..c83699335c 100644
+--- a/src/video/switch/SDL_switchkeyboard.c
++++ b/src/video/switch/SDL_switchkeyboard.c
+@@ -18,6 +18,8 @@
+      misrepresented as being the original software.
+   3. This notice may not be removed or altered from any source distribution.
+ */
++#include "SDL_internal.h"
++
+ #if SDL_VIDEO_DRIVER_SWITCH
+ 
+ #include <switch.h>
+diff --git a/src/video/switch/SDL_switchmouse.c b/src/video/switch/SDL_switchmouse.c
+index 677deddb01..c89158406a 100644
+--- a/src/video/switch/SDL_switchmouse.c
++++ b/src/video/switch/SDL_switchmouse.c
+@@ -19,6 +19,8 @@
+   3. This notice may not be removed or altered from any source distribution.
+ */
+ 
++#include "SDL_internal.h"
++
+ #if SDL_VIDEO_DRIVER_SWITCH
+ 
+ #include <switch.h>
+diff --git a/src/video/switch/SDL_switchvideo.c b/src/video/switch/SDL_switchvideo.c
+index 87428777bb..c872c873de 100644
+--- a/src/video/switch/SDL_switchvideo.c
++++ b/src/video/switch/SDL_switchvideo.c
+@@ -19,6 +19,8 @@
+   3. This notice may not be removed or altered from any source distribution.
+ */
+ 
++#include "SDL_internal.h"
++
+ #if SDL_VIDEO_DRIVER_SWITCH
+ 
+ #include "../../events/SDL_keyboard_c.h"

@@ -56,7 +56,7 @@ void oracles_sdl_backend_unlock_sound(const oracles_host_backend *backend)
 int sb_audio_open(sdl_backend *backend, uint32_t sample_rate_hz)
 {
     /* The device's buffer SDL 2 was asked for, 512 frames; the stream converts to what the device plays. */
-    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "1024");
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "512");
     const SDL_AudioSpec wanted = { SDL_AUDIO_S16, 2, (int)sample_rate_hz };
     backend->audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &wanted, NULL, NULL);
     if (!backend->audio) return 0;
