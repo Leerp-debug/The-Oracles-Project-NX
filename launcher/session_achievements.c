@@ -15,7 +15,9 @@
 #if defined(_WIN32)
 #include <windows.h>
 #else
+#ifndef __SWITCH__
 #include <termios.h>
+#endif
 #include <unistd.h>
 #endif
 
