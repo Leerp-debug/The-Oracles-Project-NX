@@ -631,6 +631,9 @@ int sb_sdl_present_frame(void *opaque, const oracles_host_video_frame *frame)
             sb_take_subpixel(backend, frame);
             drawn = sb_draw_subpixel(backend, &backend->shown, backend->shown_layered, NULL);
         }
+#ifdef __SWITCH__
+        else if (oracles_switch_cpu_filter()) drawn = oracles_switch_scaled_draw(backend->renderer, frame->pixels, frame->pitch_bytes, backend->frame_width, backend->frame_height, cropped ? &part : NULL) || SDL_RenderTexture(backend->renderer, backend->texture, cropped ? &part : NULL, NULL);
+#endif
         else drawn = SDL_RenderTexture(backend->renderer, backend->texture, cropped ? &part : NULL, NULL);
         oracles_sdl_filter_use(backend->filter, 0);
         if (!drawn) return 0;

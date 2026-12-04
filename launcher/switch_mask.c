@@ -14,7 +14,7 @@
 
 int oracles_switch_mask_for(const char *name)
 {
-    return name && (!strcmp(name, "scanlines") || !strcmp(name, "crt") || !strcmp(name, "lcd"));
+    return name && (!strcmp(name, "scanlines") || !strcmp(name, "crt") || !strcmp(name, "lcd") || !strcmp(name, "xbr") || !strcmp(name, "hq2x") || !strcmp(name, "omniscale"));
 }
 
 static Uint32 byte_of(float v)

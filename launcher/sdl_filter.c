@@ -314,7 +314,7 @@ static unsigned refused_codes;   /* oracles_sdl_filters_refused_codes' */
 
 #ifdef __SWITCH__
 /* xBR, HQ2x and OmniScale (indices 5, 6, 7) need the GPU renderer; Scanlines, CRT and LCD are masks. */
-unsigned oracles_sdl_filters_refused_codes(void) { return refused_codes | (1u << 5) | (1u << 6) | (1u << 7); }
+unsigned oracles_sdl_filters_refused_codes(void) { return refused_codes; }
 #else
 unsigned oracles_sdl_filters_refused_codes(void) { return refused_codes; }
 #endif

@@ -10,6 +10,12 @@
 
 typedef struct OraclesSdlFilter OraclesSdlFilter;
 
+#ifdef __SWITCH__
+/* xBR, HQ2x and OmniScale on the CPU (switch_scale.c): 1 when one is chosen; the picture drawn through it, 0 when it could not be. */
+int oracles_switch_cpu_filter(void);
+int oracles_switch_scaled_draw(SDL_Renderer *renderer, const void *pixels, size_t pitch_bytes, int w, int h, const SDL_FRect *part);
+#endif
+
 /* 1 when ORACLES_RENDERER asks for the GPU renderer, or a filter is chosen. */
 int oracles_sdl_gpu_wanted(void);
 

@@ -216,3 +216,8 @@ if(NINTENDO_SWITCH)
     # libcurl brings zlib, whose crc32 is also in mGBA's own sources: the same CRC32, so either one serves.
     target_link_options(oracles PRIVATE -Wl,--allow-multiple-definition)
 endif()
+
+if(NINTENDO_SWITCH)
+    # xBR, HQ2x and OmniScale on the CPU: the Switch has no GPU renderer for their shaders.
+    target_sources(oracles PRIVATE switch_scale.c)
+endif()
