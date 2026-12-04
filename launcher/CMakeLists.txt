@@ -221,3 +221,8 @@ if(NINTENDO_SWITCH)
     # xBR, HQ2x and OmniScale on the CPU: the Switch has no GPU renderer for their shaders.
     target_sources(oracles PRIVATE switch_scale.c)
 endif()
+
+if(NINTENDO_SWITCH)
+    # xBR, HQ2x and OmniScale on the GPU through GL ES 3 beside the usual renderer (the CPU's, switch_scale.c, as the fallback).
+    target_sources(oracles PRIVATE switch_gpu.c)
+endif()
