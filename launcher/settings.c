@@ -268,7 +268,11 @@ void oracles_settings_path_written(const char *base, const char *path, char *out
 
 void oracles_settings_path_read(const char *base, const char *value, char *out, size_t capacity)
 {
+#ifdef __SWITCH__
+    const int absolute = !strncmp(value, "sdmc:", 5) || !value[0] || value[0] == '/' || windows_path(value) || (windows_path(base) && value[0] == '\\');
+#else
     const int absolute = !value[0] || value[0] == '/' || windows_path(value) || (windows_path(base) && value[0] == '\\');
+#endif
     if (absolute || !base[0]) snprintf(out, capacity, "%s", value);
     else snprintf(out, capacity, "%s%s", base, value);
 }

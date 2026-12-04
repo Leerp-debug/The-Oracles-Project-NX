@@ -34,7 +34,12 @@ option(ORACLES_WARNINGS_AS_ERRORS "Treat warnings in the engine's own code as er
 option(ORACLES_BUILD_LAUNCHER "Build the SDL 3 launcher" ON)
 # RetroAchievements in casual mode (launcher/achievements.h, third_party/rcheevos): the launcher has them with this
 # option alone; the library is built for the tests too.
-option(ORACLES_RETROACHIEVEMENTS "Build RetroAchievements (casual mode) into the launcher" OFF)
+if(NINTENDO_SWITCH)
+    set(ORACLES_RA_DEFAULT ON)
+else()
+    set(ORACLES_RA_DEFAULT OFF)
+endif()
+option(ORACLES_RETROACHIEVEMENTS "Build RetroAchievements (casual mode) into the launcher" ${ORACLES_RA_DEFAULT})
 # The core the launcher's games run on until the player chooses one in Display: sameboy (accurate) on the desktops, mgba
 # (lighter) on Android, whose devices go down to small handhelds.
 if(ANDROID OR NINTENDO_SWITCH)

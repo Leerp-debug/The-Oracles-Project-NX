@@ -10,6 +10,8 @@
 #include <process.h>
 #include <windows.h>
 #define process_id() ((unsigned long)_getpid())
+#elif defined(__SWITCH__)
+#define process_id() 1ul   /* one process; newlib's getpid is not libnx's to answer */
 #else
 #include <fcntl.h>
 #include <unistd.h>
@@ -18,8 +20,8 @@
 
 static FILE *create(const char *path, int private_file)
 {
-#if defined(_WIN32)
-    (void)private_file;
+#if defined(_WIN32) || defined(__SWITCH__)
+    (void)private_file;   /* the SD card's FAT keeps no permissions */
     return fopen(path, "wb");
 #else
     const int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, private_file ? 0600 : 0644);
@@ -33,6 +35,9 @@ static int replace(const char *from, const char *to)
     wchar_t wide_from[4096], wide_to[4096];
     return MultiByteToWideChar(CP_UTF8, 0, from, -1, wide_from, 4096) > 0 && MultiByteToWideChar(CP_UTF8, 0, to, -1, wide_to, 4096) > 0
            && MoveFileExW(wide_from, wide_to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+#elif defined(__SWITCH__)
+    remove(to);   /* the SD card's rename does not replace a file */
+    return rename(from, to) == 0;
 #else
     return rename(from, to) == 0;
 #endif
