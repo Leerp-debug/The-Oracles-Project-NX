@@ -14,6 +14,8 @@ typedef struct OraclesSdlFilter OraclesSdlFilter;
 /* xBR, HQ2x and OmniScale on the CPU (switch_scale.c): 1 when one is chosen; the picture drawn through it, 0 when it could not be. */
 int oracles_switch_cpu_filter(void);
 int oracles_switch_scaled_draw(SDL_Renderer *renderer, const void *pixels, size_t pitch_bytes, int w, int h, const SDL_FRect *part);
+/* The same on the GPU (switch_gpu.c): a texture the size of the picture on the screen, filtered, to draw whole where the picture goes; NULL when it cannot be. */
+SDL_Texture *oracles_switch_gpu_filtered(SDL_Renderer *renderer, SDL_Texture *frame, const SDL_FRect *part, int frame_w, int frame_h);
 #endif
 
 /* 1 when ORACLES_RENDERER asks for the GPU renderer, or a filter is chosen. */

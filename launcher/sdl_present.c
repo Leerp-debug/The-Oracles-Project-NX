@@ -5,6 +5,28 @@
 #include "floating.h"
 #include "sdl_filter.h"
 
+#ifdef __SWITCH__
+/* xBR, HQ2x and OmniScale: through the GPU (switch_gpu.c) when it can be, else on the CPU (switch_scale.c), else as they are. */
+static int sb_switch_filtered(sdl_backend *backend, const oracles_host_video_frame *frame, const SDL_FRect *part)
+{
+    SDL_Texture *gpu = oracles_switch_gpu_filtered(backend->renderer, backend->texture, part, (int)backend->frame_width, (int)backend->frame_height);
+    if (gpu) return SDL_RenderTexture(backend->renderer, gpu, NULL, NULL);
+    return oracles_switch_scaled_draw(backend->renderer, frame->pixels, frame->pitch_bytes, backend->frame_width, backend->frame_height, part)
+           || SDL_RenderTexture(backend->renderer, backend->texture, part, NULL);
+}
+
+/* The picture whole and unmoved (sb_draw_subpixel's still case): filtered on the GPU where one of the three is chosen. */
+static int sb_switch_picture(sdl_backend *backend, const SDL_FRect *to)
+{
+    if (!to && oracles_switch_cpu_filter()) {
+        SDL_Texture *gpu = oracles_switch_gpu_filtered(backend->renderer, backend->texture, NULL, (int)backend->frame_width, (int)backend->frame_height);
+        if (gpu) return SDL_RenderTexture(backend->renderer, gpu, NULL, NULL);
+        if (backend->last_pixels && oracles_switch_scaled_draw(backend->renderer, backend->last_pixels, backend->last_pitch, (int)backend->frame_width, (int)backend->frame_height, NULL)) return 1;   /* no GPU pass: the CPU's */
+    }
+    return SDL_RenderTexture(backend->renderer, backend->texture, NULL, to);
+}
+#endif
+
 /* A frame whose band the sub-pixel camera moves (oracles_host_video_subpixel): the band drawn moved by the
  * fraction, at the screen's own pixels (rounded to the scale the logical presentation draws with), the sliver it
  * uncovers filled with its edge column or line; the lines above it (the status bar) and below it unmoved, over it;
@@ -254,8 +276,18 @@ int sb_draw_subpixel(sdl_backend *backend, const oracles_host_video_subpixel *sp
     else if (SDL_GetRenderLogicalPresentationRect(r, &area) && area.w > 0.0f) scale = area.w / w;
     const float sx = to ? to->w / w : 1.0f, sy = to ? to->h / h : 1.0f;
     /* The panels at half the game's scale alone, no move: the frame as it is (they follow the picture). */
+#ifdef __SWITCH__
+    const int unmoved = !sp->x && !sp->y && !layered;
+    /* xBR, HQ2x and OmniScale filter the picture whole: unmoved, the band and the lines around it are that picture. */
+    const int still = (sp->panels_scale == 2u && unmoved) || (unmoved && !to && oracles_switch_cpu_filter());
+#else
     const int still = sp->panels_scale == 2u && !sp->x && !sp->y && !layered;
+#endif
+#ifdef __SWITCH__
+    if (scale < 2.0f || still) return sb_switch_picture(backend, to) && draw_panels(backend, to, to ? to->w / w : 1.0f, to ? to->h / h : 1.0f);
+#else
     if (scale < 2.0f || still) return SDL_RenderTexture(r, backend->texture, NULL, to) && draw_panels(backend, to, to ? to->w / w : 1.0f, to ? to->h / h : 1.0f);
+#endif
     const float fx = screen_fraction(sp->x, scale), fy = screen_fraction(sp->y, scale);
     SDL_FRect src = { 0.0f, top, w, bh }, dst = { -fx, top - fy, w, bh };
     if (!sb_put(r, backend->texture, &src, &dst, to, sx, sy)) return 0;
@@ -632,7 +664,7 @@ int sb_sdl_present_frame(void *opaque, const oracles_host_video_frame *frame)
             drawn = sb_draw_subpixel(backend, &backend->shown, backend->shown_layered, NULL);
         }
 #ifdef __SWITCH__
-        else if (oracles_switch_cpu_filter()) drawn = oracles_switch_scaled_draw(backend->renderer, frame->pixels, frame->pitch_bytes, backend->frame_width, backend->frame_height, cropped ? &part : NULL) || SDL_RenderTexture(backend->renderer, backend->texture, cropped ? &part : NULL, NULL);
+        else if (oracles_switch_cpu_filter()) drawn = sb_switch_filtered(backend, frame, cropped ? &part : NULL);
 #endif
         else drawn = SDL_RenderTexture(backend->renderer, backend->texture, cropped ? &part : NULL, NULL);
         oracles_sdl_filter_use(backend->filter, 0);

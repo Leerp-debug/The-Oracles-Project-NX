@@ -4,6 +4,10 @@
  * <switch.h> names Thread and Mutex as mGBA's headers do. */
 #include <switch.h>
 
+#ifndef ORACLES_SWITCH_OVERCLOCK
+#define ORACLES_SWITCH_OVERCLOCK 0   /* 1: ask the CPU for 1785 MHz at start */
+#endif
+
 void oracles_switch_step(const char *what);   /* main.c */
 
 static ClkrstSession cpu_clock;
@@ -12,6 +16,7 @@ static int session_open, clock_set;
 
 void oracles_switch_overclock(void)
 {
+    if (!ORACLES_SWITCH_OVERCLOCK) { oracles_switch_step("overclock: off, clock unchanged"); return; }
     oracles_switch_step("overclock: CPU to 1785 MHz");
     if (!hosversionAtLeast(8, 0, 0) || R_FAILED(clkrstInitialize())) { oracles_switch_step("overclock: no clkrst, clock unchanged"); return; }
     if (R_FAILED(clkrstOpenSession(&cpu_clock, PcvModuleId_CpuBus, 3))) {
