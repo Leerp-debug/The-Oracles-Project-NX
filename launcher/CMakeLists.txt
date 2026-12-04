@@ -102,6 +102,20 @@ if(ORACLES_BUILD_LAUNCHER)
     if(WIN32)
         target_link_libraries(oracles_update PRIVATE winhttp)
     endif()
+    if(NINTENDO_SWITCH)
+        # The Switch's libcurl (devkitPro's switch-curl), linked with what its libtool file says it needs (TLS, zlib).
+        if(DEFINED ENV{DEVKITPRO})
+            set(ORACLES_NX_PORTLIBS $ENV{DEVKITPRO}/portlibs/switch)
+        else()
+            set(ORACLES_NX_PORTLIBS /opt/devkitpro/portlibs/switch)
+        endif()
+        file(READ ${ORACLES_NX_PORTLIBS}/lib/libcurl.la ORACLES_NX_CURL_LA)
+        string(REGEX MATCH "dependency_libs='([^']*)'" ORACLES_NX_CURL_DEPS "${ORACLES_NX_CURL_LA}")
+        separate_arguments(ORACLES_NX_CURL_DEPS UNIX_COMMAND "${CMAKE_MATCH_1}")
+        list(FILTER ORACLES_NX_CURL_DEPS INCLUDE REGEX "^-l")
+        target_link_libraries(oracles_update PUBLIC curl ${ORACLES_NX_CURL_DEPS})
+        target_include_directories(oracles_update PRIVATE ${ORACLES_NX_PORTLIBS}/include)
+    endif()
     target_compile_definitions(oracles_update PUBLIC "ORACLES_PRODUCT_VERSION=\"${ORACLES_PRODUCT_VERSION}\""
                                PRIVATE "ORACLES_UPDATE_REPOSITORY=\"${ORACLES_UPDATE_REPOSITORY}\"")
     oracles_set_warnings(oracles_update)
@@ -120,8 +134,8 @@ if(ORACLES_BUILD_LAUNCHER)
         # The Homebrew Menu's .nro: the ELF with its icon and its title, author and version (the .nacp).  Plain variables,
         # not cached: a build folder configured before keeps no older title.
         set(ORACLES_NX_TITLE "The Oracles Project NX")
-        set(ORACLES_NX_AUTHOR "Toniisound")
-        set(ORACLES_NX_VERSION "1.3.0")
+        set(ORACLES_NX_AUTHOR "Nintendo / thibautbus / toniisound (port)")
+        set(ORACLES_NX_VERSION "${ORACLES_PRODUCT_VERSION}")
         # The CPU at 1785 MHz while the launcher runs (main.c); off for an emulator that lacks the clock service.
         option(ORACLES_SWITCH_OVERCLOCK "Raise the Switch's CPU to 1785 MHz while running" ON)
         if(ORACLES_SWITCH_OVERCLOCK)
@@ -191,4 +205,14 @@ if(ORACLES_BUILD_LAUNCHER)
         install(FILES ${licence_source} DESTINATION bin RENAME ${licence_name})
     endwhile()
     install(TARGETS oracles RUNTIME DESTINATION bin LIBRARY DESTINATION lib)
+endif()
+
+if(NINTENDO_SWITCH)
+    # Scanlines, CRT and LCD as masks over the picture with the usual renderer: the Switch has no GPU renderer for shaders.
+    target_sources(oracles PRIVATE switch_mask.c)
+endif()
+
+if(NINTENDO_SWITCH)
+    # libcurl brings zlib, whose crc32 is also in mGBA's own sources: the same CRC32, so either one serves.
+    target_link_options(oracles PRIVATE -Wl,--allow-multiple-definition)
 endif()

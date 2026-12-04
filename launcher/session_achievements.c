@@ -45,6 +45,8 @@
 #define PLATFORM "Android"
 #elif defined(__APPLE__)
 #define PLATFORM "macOS"
+#elif defined(__SWITCH__)
+#define PLATFORM "Switch"
 #elif defined(__linux__)
 #define PLATFORM "Linux"
 #else
@@ -295,6 +297,13 @@ static void wipe(char *text, size_t size)
 }
 
 /* A line of the standard input without its echo where it is a terminal (a console on Windows). */
+#if defined(__SWITCH__)
+/* No terminal on the Switch: the login is the home screen's, with the launcher's own keyboard. */
+static int read_hidden(char *out, size_t capacity)
+{
+    return fgets(out, (int)capacity, stdin) != NULL;
+}
+#else
 static int read_hidden(char *out, size_t capacity)
 {
 #if defined(_WIN32)
@@ -316,6 +325,7 @@ static int read_hidden(char *out, size_t capacity)
     if (console) fputc('\n', stderr);
     return got;
 }
+#endif
 
 int oracles_session_achievements_login(oracles_settings *settings, const char *user, const char *offline)
 {

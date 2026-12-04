@@ -12,9 +12,15 @@
 #include <winhttp.h>
 #elif defined(__ANDROID__)
 #include <jni.h>
+#elif defined(__SWITCH__)
+#include <curl/curl.h>
+#include <switch/services/bsd.h>
+#include <switch/services/ssl.h>
+#include <switch/services/nifm.h>
+#include <switch/runtime/devices/socket.h>
 #endif
 
-#if defined(_WIN32) || defined(__linux__)
+#if defined(_WIN32) || defined(__linux__) || defined(__SWITCH__)
 /* What the server sent so far, zero-terminated, at most `max` bytes. */
 typedef struct received {
     char *data;
@@ -348,6 +354,106 @@ int oracles_http_request(const OraclesHttpRequest *request, char **body, size_t 
     if (result == CURLE_WRITE_ERROR && r.too_large) too_large_or_memory(&r, error, capacity);
     else if (result == CURLE_ABORTED_BY_CALLBACK) snprintf(error, capacity, "cancelled");
     else snprintf(error, capacity, "libcurl: %s", result ? c.easy_strerror(result) : "no status");
+    SDL_free(r.data);
+    return 0;
+}
+
+#elif defined(__SWITCH__)
+
+/* The Switch's libcurl (devkitPro's switch-curl), linked, over libnx's sockets.  The server's certificate is checked
+ * against a bundle of the certificate authorities kept beside the application: the Switch's own are not open to a
+ * homebrew's libcurl.  Without the file no request is made, and the reason says where it goes. */
+#define SWITCH_CA_BUNDLE "sdmc:/switch/the-oracles-project-nx/cacert.pem"
+
+static size_t curl_received(char *data, size_t size, size_t count, void *opaque)
+{
+    return append(opaque, data, size * count) ? size * count : 0;
+}
+
+/* Called during the transfer, about once a second at the least: a nonzero answer ends it. */
+static int curl_progress(void *opaque, curl_off_t down_total, curl_off_t down, curl_off_t up_total, curl_off_t up)
+{
+    (void)down_total; (void)down; (void)up_total; (void)up;
+    return SDL_GetAtomicInt(opaque) != 0;
+}
+
+/* The cancel flag, or one never set. */
+static SDL_AtomicInt never_cancelled;
+
+/* The sockets and libcurl started once for every thread that asks (the update check's, the achievements'). */
+static SDL_InitState net_state;
+static int net_ready;
+
+static int net_started(void)
+{
+    if (SDL_ShouldInit(&net_state)) {
+        net_ready = R_SUCCEEDED(socketInitializeDefault()) && curl_global_init(CURL_GLOBAL_DEFAULT) == CURLE_OK;
+        SDL_SetInitialized(&net_state, true);
+    }
+    return net_ready;
+}
+
+int oracles_http_request(const OraclesHttpRequest *request, char **body, size_t *length, int *status, char *error, size_t capacity)
+{
+    if (!net_started()) { snprintf(error, capacity, "the Switch's sockets cannot start"); return 0; }
+    FILE *bundle = fopen(SWITCH_CA_BUNDLE, "rb");
+    if (!bundle) { snprintf(error, capacity, "no certificate bundle: put cacert.pem (curl.se/ca/cacert.pem) in " SWITCH_CA_BUNDLE); return 0; }
+    fclose(bundle);
+    CURL *curl = curl_easy_init();
+    char line[512];
+    struct curl_slist *headers = NULL;
+    int listed = 1;
+    if (request->accept) {
+        snprintf(line, sizeof line, "Accept: %s", request->accept);
+        listed = (headers = curl_slist_append(headers, line)) != NULL;
+    }
+    if (listed && request->body && request->content_type) {
+        snprintf(line, sizeof line, "Content-Type: %s", request->content_type);
+        struct curl_slist *more = curl_slist_append(headers, line);
+        listed = more != NULL;
+        if (more) headers = more;
+    }
+    if (!curl || !listed) {
+        if (curl) curl_easy_cleanup(curl);
+        if (headers) curl_slist_free_all(headers);
+        snprintf(error, capacity, "libcurl cannot start");
+        return 0;
+    }
+    received r = { NULL, 0, 0, request->max_body, 0 };
+    curl_easy_setopt(curl, CURLOPT_URL, request->url);
+    if (headers) curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, request->user_agent);
+    if (request->body) {
+        curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, (curl_off_t)request->body_length);
+        curl_easy_setopt(curl, CURLOPT_POSTFIELDS, request->body);
+    }
+#if LIBCURL_VERSION_NUM >= 0x075500
+    curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, loopback_http(request) ? "https,http" : "https");
+    curl_easy_setopt(curl, CURLOPT_REDIR_PROTOCOLS_STR, "https");
+#else
+    curl_easy_setopt(curl, CURLOPT_PROTOCOLS, loopback_http(request) ? CURLPROTO_HTTPS | CURLPROTO_HTTP : CURLPROTO_HTTPS);
+    curl_easy_setopt(curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
+#endif
+    curl_easy_setopt(curl, CURLOPT_CAINFO, SWITCH_CA_BUNDLE);
+    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+    curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, (long)request->timeout_ms);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, (long)request->timeout_ms);
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_received);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &r);
+    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, curl_progress);
+    curl_easy_setopt(curl, CURLOPT_XFERINFODATA, request->cancel ? request->cancel : &never_cancelled);
+    const CURLcode result = curl_easy_perform(curl);
+    long code = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &code);
+    curl_easy_cleanup(curl);
+    if (headers) curl_slist_free_all(headers);
+    if (result == CURLE_OK && code > 0 && answered(&r, body, length)) { *status = (int)code; return 1; }
+    if (result == CURLE_WRITE_ERROR && r.too_large) too_large_or_memory(&r, error, capacity);
+    else if (result == CURLE_ABORTED_BY_CALLBACK) snprintf(error, capacity, "cancelled");
+    else snprintf(error, capacity, "libcurl: %s", result != CURLE_OK ? curl_easy_strerror(result) : "no status");
     SDL_free(r.data);
     return 0;
 }

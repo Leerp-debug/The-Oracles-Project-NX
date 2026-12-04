@@ -634,6 +634,9 @@ int sb_sdl_present_frame(void *opaque, const oracles_host_video_frame *frame)
         else drawn = SDL_RenderTexture(backend->renderer, backend->texture, cropped ? &part : NULL, NULL);
         oracles_sdl_filter_use(backend->filter, 0);
         if (!drawn) return 0;
+#ifdef __SWITCH__
+        { extern void oracles_switch_mask_draw(SDL_Renderer *renderer, int frame_w, int frame_h); oracles_switch_mask_draw(backend->renderer, (int)backend->frame_width, (int)backend->frame_height); }
+#endif
         SDL_FRect to;   /* the panels at half the game's scale and the box above the band, Link and the fixed rectangles, at the frame's whole place */
         if (SDL_GetRenderLogicalPresentationRect(backend->renderer, &to)) {
             sb_draw_half_panels(backend, &to, 0);

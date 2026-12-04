@@ -90,7 +90,17 @@ static const FilterCode *filter_named(const char *name)
 
 static const FilterCode *filter_chosen(void) { return chosen; }
 
+#ifdef __SWITCH__
+int oracles_switch_mask_for(const char *name);
+/* No GPU renderer on the Switch: Scanlines, CRT and LCD are masks (switch_mask.c); xBR, HQ2x and OmniScale are never chosen. */
+void oracles_sdl_filter_start(const char *name)
+{
+    chosen = filter_named(name);
+    if (chosen && chosen->spirv && !oracles_switch_mask_for(chosen->name)) chosen = NULL;
+}
+#else
 void oracles_sdl_filter_start(const char *name) { chosen = filter_named(name); }
+#endif
 
 int oracles_sdl_filter_index(void)
 {
@@ -116,7 +126,12 @@ static int follow_broken;   /* and a swapchain gone with a failure, the window l
 static int shader_chosen(void)
 {
     const FilterCode *code = filter_chosen();
+#ifdef __SWITCH__
+    (void)code;
+    return 0;   /* no GPU renderer here: the filters that need a shader are never asked for */
+#else
     return code && code->spirv && runnable != 0;
+#endif
 }
 
 int oracles_sdl_gpu_wanted(void)
@@ -165,7 +180,11 @@ static void tell_renderer(SDL_Renderer *renderer)
 }
 
 /* Whether `renderer` draws `code`: a shader filter needs the GPU renderer. */
+#ifdef __SWITCH__
+static int drawable(const FilterCode *code, SDL_Renderer *renderer) { return !code || !code->spirv || is_gpu(renderer) || oracles_switch_mask_for(code->name); }
+#else
 static int drawable(const FilterCode *code, SDL_Renderer *renderer) { return !code || !code->spirv || is_gpu(renderer); }
+#endif
 
 static int taken_back_kept;   /* oracles_sdl_filter_kept's */
 
@@ -293,10 +312,18 @@ void oracles_sdl_filters_refused(void)
 
 static unsigned refused_codes;   /* oracles_sdl_filters_refused_codes' */
 
+#ifdef __SWITCH__
+/* xBR, HQ2x and OmniScale (indices 5, 6, 7) need the GPU renderer; Scanlines, CRT and LCD are masks. */
+unsigned oracles_sdl_filters_refused_codes(void) { return refused_codes | (1u << 5) | (1u << 6) | (1u << 7); }
+#else
 unsigned oracles_sdl_filters_refused_codes(void) { return refused_codes; }
+#endif
 
 int oracles_sdl_filters_runnable(void)
 {
+#ifdef __SWITCH__
+    return 1;   /* the masks need no GPU device; what cannot be drawn is refused by index (oracles_sdl_filters_refused_codes) */
+#endif
     if (runnable == 0) return 0;   /* refused, the device made or not */
     if (kept_device) return 1;
     if (runnable < 0) {
