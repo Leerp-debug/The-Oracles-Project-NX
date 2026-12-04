@@ -146,6 +146,28 @@ index 677deddb01..c89158406a 100644
  #if SDL_VIDEO_DRIVER_SWITCH
  
  #include <switch.h>
+diff --git a/src/video/switch/SDL_switchswkb.c b/src/video/switch/SDL_switchswkb.c
+index 09bb416186..9da9f0f5c9 100644
+--- a/src/video/switch/SDL_switchswkb.c
++++ b/src/video/switch/SDL_switchswkb.c
+@@ -68,6 +68,17 @@ bool SWITCH_StartTextInput(SDL_VideoDevice *_this, SDL_Window *window, SDL_Prope
+ {
+     Result rc;
+ 
++    /* A library applet cannot be launched from applet mode (the album): the launcher's own keyboard serves there. */
++    {
++        const AppletType type = appletGetAppletType();
++        if (type != AppletType_Application && type != AppletType_SystemApplication) {
++            return true;
++        }
++    }
++    if (kbdShown) {
++        return true;
++    }
++
+     if (!kbdInited) {
+         rc = swkbdInlineCreate(&kbd);
+         if (R_SUCCEEDED(rc)) {
 diff --git a/src/video/switch/SDL_switchvideo.c b/src/video/switch/SDL_switchvideo.c
 index 87428777bb..c872c873de 100644
 --- a/src/video/switch/SDL_switchvideo.c
