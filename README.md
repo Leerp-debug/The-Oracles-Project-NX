@@ -65,7 +65,6 @@ git clone -b switch-update https://github.com/Leerp-debug/top.git
 cd top
 ./build_switch.sh -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DBUILD_TESTING=OFF -DORACLES_RETROACHIEVEMENTS=ON
 
-
 The result is `build-switch/the-oracles-project-nx.nro`. The first build downloads and compiles SDL 3. For RetroAchievements, put `cacert.pem` (`launcher/switch/cacert.pem` in the source, if present) next to the `.nro`. Other `switch-*` packages may be needed if the build asks for them.
 
 | Option | Effect |
@@ -87,7 +86,6 @@ sdmc:/switch/the-oracles-project-nx/
 │ └── Oracle of Seasons (Europe).gbc optional, for the languages
 ├── patches/ optional, the fan games' .bps patches
 └── mods/ optional, Lua mods, one folder each
-
 
 - Any file name works: files are recognised by their SHA-1. A `.gbc` or a `.zip` holding one.
 - The game always runs from the **US** ROM; a European ROM only provides the texts of the other languages.
@@ -138,13 +136,6 @@ Everything can be remapped in Controls. See [docs/PLAYING.md](docs/PLAYING.md) f
 - `launcher/update_fetch.c`, RetroAchievements files: HTTPS and login on Switch.
 - `launcher/home_games.c`, `launcher/file_dialog.c`, `launcher/sdl_backend.c`, `launcher/session.c`, `launcher/home_choices.c`, `engine/ghost/ghost.c`: from the original NX port (SD card search, window, workers on cores 1 and 2).
 - `launcher/switch/sdl-switch-audio.patch`: a fix to the Switch SDL's audio driver, plus the keyboard guard.
-
-### Support
-
-Donations go to the original NX port author, [toniisound](https://github.com/toniisound):
-
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/toniisound)
-[![PayPal](https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/toniisound)
 
 ## Español
 
@@ -209,7 +200,6 @@ git clone -b switch-update https://github.com/Leerp-debug/top.git
 cd top
 ./build_switch.sh -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DBUILD_TESTING=OFF -DORACLES_RETROACHIEVEMENTS=ON
 
-
 El resultado es `build-switch/the-oracles-project-nx.nro`. La primera compilación descarga y compila SDL 3. Para RetroAchievements, pon `cacert.pem` (`launcher/switch/cacert.pem` en el código fuente, si existe) junto al `.nro`. Pueden hacer falta otros paquetes `switch-*` si la compilación los pide.
 
 | Opción | Efecto |
@@ -231,7 +221,6 @@ sdmc:/switch/the-oracles-project-nx/
 │ └── Oracle of Seasons (Europe).gbc opcional, para los idiomas
 ├── patches/ opcional, parches .bps de los juegos de fans
 └── mods/ opcional, mods en Lua, una carpeta cada uno
-
 
 - Vale cualquier nombre de archivo: se reconocen por su SHA-1. Un `.gbc` o un `.zip` que lo contenga.
 - El juego siempre se ejecuta desde la ROM **US**; una ROM europea solo aporta los textos de otros idiomas.
@@ -274,9 +263,3 @@ Todo se puede reasignar en Controls. Ver [docs/PLAYING.md](docs/PLAYING.md) para
 - `launcher/home_games.c`, `launcher/file_dialog.c`, `launcher/sdl_backend.c`, `launcher/session.c`, `launcher/home_choices.c`, `engine/ghost/ghost.c`: del port NX original (búsqueda en la SD, ventana, trabajadores en los núcleos 1 y 2).
 - `launcher/switch/sdl-switch-audio.patch`: arreglo del driver de audio de SDL para Switch, más la protección del teclado.
 
-### Apoyo
-
-Las donaciones van al autor del port NX original, [toniisound](https://github.com/toniisound):
-
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/toniisound)
-[![PayPal](https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/toniisound)
