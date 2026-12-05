@@ -1,3 +1,5 @@
+> Nintendo Switch port / port para Switch: see / ver [README_SWITCH.md](README_SWITCH.md) (English / Español)
+
 # The Oracles Project NX
 
 A Nintendo Switch homebrew port (`.nro`) of [The Oracles Project](https://github.com/thibautbus/top) by

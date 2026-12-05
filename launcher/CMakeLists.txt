@@ -134,7 +134,7 @@ if(ORACLES_BUILD_LAUNCHER)
         # The Homebrew Menu's .nro: the ELF with its icon and its title, author and version (the .nacp).  Plain variables,
         # not cached: a build folder configured before keeps no older title.
         set(ORACLES_NX_TITLE "The Oracles Project NX")
-        set(ORACLES_NX_AUTHOR "Nintendo / thibautbus / toniisound / Leerp (port)")
+        set(ORACLES_NX_AUTHOR "Leerp / Nintendo / thibautbus / toniisound (port)")
         set(ORACLES_NX_VERSION "${ORACLES_PRODUCT_VERSION}")
         # The CPU at 1785 MHz while the launcher runs (main.c); off for an emulator that lacks the clock service.
         option(ORACLES_SWITCH_OVERCLOCK "Raise the Switch's CPU to 1785 MHz while running" ON)
