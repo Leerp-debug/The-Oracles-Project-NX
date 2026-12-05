@@ -60,10 +60,12 @@ The Switch build is the upstream launcher with a libnx target. SDL 3 is built fr
 
 ### Building (WSL, Linux or MSYS2 with devkitPro)
 
+```
 sudo dkp-pacman -S --needed switch-dev switch-cmake switch-pkg-config switch-mesa switch-libdrm_nouveau switch-curl
 git clone -b switch-update https://github.com/Leerp-debug/top.git
 cd top
 ./build_switch.sh -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DBUILD_TESTING=OFF -DORACLES_RETROACHIEVEMENTS=ON
+```
 
 The result is `build-switch/the-oracles-project-nx.nro`. The first build downloads and compiles SDL 3. For RetroAchievements, put `cacert.pem` (`launcher/switch/cacert.pem` in the source, if present) next to the `.nro`. Other `switch-*` packages may be needed if the build asks for them.
 
@@ -76,16 +78,18 @@ The result is `build-switch/the-oracles-project-nx.nro`. The first build downloa
 
 Copy the `.nro` and your ROMs to the SD card:
 
+```
 sdmc:/switch/the-oracles-project-nx/
 ├── the-oracles-project-nx.nro
-├── cacert.pem for RetroAchievements
+├── cacert.pem                           for RetroAchievements
 ├── roms/
-│ ├── Oracle of Ages (USA).gbc required to play Ages
-│ ├── Oracle of Seasons (USA).gbc required to play Seasons
-│ ├── Oracle of Ages (Europe).gbc optional, for the languages
-│ └── Oracle of Seasons (Europe).gbc optional, for the languages
-├── patches/ optional, the fan games' .bps patches
-└── mods/ optional, Lua mods, one folder each
+│   ├── Oracle of Ages (USA).gbc         required to play Ages
+│   ├── Oracle of Seasons (USA).gbc      required to play Seasons
+│   ├── Oracle of Ages (Europe).gbc      optional, for the languages
+│   └── Oracle of Seasons (Europe).gbc   optional, for the languages
+├── patches/                             optional, the fan games' .bps patches
+└── mods/                                optional, Lua mods, one folder each
+```
 
 - Any file name works: files are recognised by their SHA-1. A `.gbc` or a `.zip` holding one.
 - The game always runs from the **US** ROM; a European ROM only provides the texts of the other languages.
@@ -195,10 +199,12 @@ La versión para Switch es el launcher original con un objetivo libnx. SDL 3 se 
 
 ### Compilar (WSL, Linux o MSYS2 con devkitPro)
 
+```
 sudo dkp-pacman -S --needed switch-dev switch-cmake switch-pkg-config switch-mesa switch-libdrm_nouveau switch-curl
 git clone -b switch-update https://github.com/Leerp-debug/top.git
 cd top
 ./build_switch.sh -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DBUILD_TESTING=OFF -DORACLES_RETROACHIEVEMENTS=ON
+```
 
 El resultado es `build-switch/the-oracles-project-nx.nro`. La primera compilación descarga y compila SDL 3. Para RetroAchievements, pon `cacert.pem` (`launcher/switch/cacert.pem` en el código fuente, si existe) junto al `.nro`. Pueden hacer falta otros paquetes `switch-*` si la compilación los pide.
 
@@ -211,16 +217,18 @@ El resultado es `build-switch/the-oracles-project-nx.nro`. La primera compilaci�
 
 Copia el `.nro` y tus ROMs a la tarjeta SD:
 
+```
 sdmc:/switch/the-oracles-project-nx/
 ├── the-oracles-project-nx.nro
-├── cacert.pem para RetroAchievements
+├── cacert.pem                           para RetroAchievements
 ├── roms/
-│ ├── Oracle of Ages (USA).gbc necesaria para jugar Ages
-│ ├── Oracle of Seasons (USA).gbc necesaria para jugar Seasons
-│ ├── Oracle of Ages (Europe).gbc opcional, para los idiomas
-│ └── Oracle of Seasons (Europe).gbc opcional, para los idiomas
-├── patches/ opcional, parches .bps de los juegos de fans
-└── mods/ opcional, mods en Lua, una carpeta cada uno
+│   ├── Oracle of Ages (USA).gbc         necesaria para jugar Ages
+│   ├── Oracle of Seasons (USA).gbc      necesaria para jugar Seasons
+│   ├── Oracle of Ages (Europe).gbc      opcional, para los idiomas
+│   └── Oracle of Seasons (Europe).gbc   opcional, para los idiomas
+├── patches/                             opcional, parches .bps de los juegos de fans
+└── mods/                                opcional, mods en Lua, una carpeta cada uno
+```
 
 - Vale cualquier nombre de archivo: se reconocen por su SHA-1. Un `.gbc` o un `.zip` que lo contenga.
 - El juego siempre se ejecuta desde la ROM **US**; una ROM europea solo aporta los textos de otros idiomas.
