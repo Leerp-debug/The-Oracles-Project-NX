@@ -692,6 +692,20 @@ int sb_sdl_present_frame(void *opaque, const oracles_host_video_frame *frame)
         if (steps[i] > backend->step_ns_max[i]) backend->step_ns_max[i] = steps[i];
     }
     backend->stepped_presents++;
+#ifdef __SWITCH__
+    if ((unsigned long long)backend->stepped_presents % 120ull == 0ull) {
+        extern void oracles_switch_report(int filter, unsigned long long frames, double upload, double draw, double present, double worst_upload, double worst_draw, double worst_present);
+        static uint64_t before[3];
+        static unsigned long long before_frames;
+        const unsigned long long now_frames = (unsigned long long)backend->stepped_presents;
+        const double n = (double)(now_frames > before_frames ? now_frames - before_frames : 1ull);
+        oracles_switch_report(oracles_sdl_filter_index(), now_frames - before_frames,
+                              (double)(backend->step_ns_total[0] - before[0]) / n / 1e6, (double)(backend->step_ns_total[1] - before[1]) / n / 1e6, (double)(backend->step_ns_total[2] - before[2]) / n / 1e6,
+                              (double)backend->step_ns_max[0] / 1e6, (double)backend->step_ns_max[1] / 1e6, (double)backend->step_ns_max[2] / 1e6);
+        for (unsigned k = 0; k < 3; k++) before[k] = backend->step_ns_total[k];
+        before_frames = now_frames;
+    }
+#endif
     if (!backend->presents) backend->first_present_ns = backend->last_present_ns;
     backend->presents++;
     return 1;

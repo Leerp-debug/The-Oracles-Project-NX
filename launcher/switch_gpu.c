@@ -417,10 +417,7 @@ static const char omni_source[] = GLSL(
         if (dif(x5, w4)) pattern |= 1 << 13;
         if (dif(x6, w4)) pattern |= 1 << 14;
         int bias = -7;
-        while (pattern != 0) {
-            bias += pattern & 1;
-            pattern >>= 1;
-        }
+        for (int k = 0; k < 15; k++) bias += (pattern >> k) & 1;
         if (bias <= 0) {
             vec3 r = mix(w1, w3, p.y - p.x + 0.5);
             if (dist < 0.5 - ps / 2.0) return r;
@@ -497,6 +494,7 @@ static int gpu_program(int index)
     GpuProgram *p = &programs[index];
     if (p->tried) return p->program != 0;
     p->tried = 1;
+    say("building", index == 0 ? "xbr" : index == 1 ? "hq2x" : "omniscale");
     char log[256] = "";
     const char *vertex[2] = { "", vertex_source };
     const char *fragment[3] = { "#version 300 es\n", common_source, bodies[index] };
@@ -525,6 +523,7 @@ static int gpu_program(int index)
     p->program = program;
     p->view = gl_GetUniformLocation(program, "u_view");
     p->tex = gl_GetUniformLocation(program, "u_tex");
+    say("built", index == 0 ? "xbr" : index == 1 ? "hq2x" : "omniscale");
     return 1;
 }
 
@@ -571,9 +570,16 @@ SDL_Texture *oracles_switch_gpu_filtered(SDL_Renderer *renderer, SDL_Texture *fr
     if (ready < 0 || kind < 5 || kind > 7 || !renderer || !frame || frame_w <= 0 || frame_h <= 0) return NULL;
     SDL_FRect area;
     if (!SDL_GetRenderLogicalPresentationRect(renderer, &area)) return NULL;
-    const int w = (int)SDL_lroundf(area.w), h = (int)SDL_lroundf(area.h);
+    const int sw = (int)SDL_lroundf(area.w), sh = (int)SDL_lroundf(area.h);
     const float src_x = part ? part->x : 0.0f, src_y = part ? part->y : 0.0f;
     const float src_w = part ? part->w : (float)frame_w, src_h = part ? part->h : (float)frame_h;
+    /* HQ2x only looks at which quadrant of its texel a pixel is in: at twice the size of the picture, drawn nearest, it is the same
+     * picture.  xBR and OmniScale are computed at half the screen size and stretched smoothly: a quarter of the pixels. */
+    if (sw < 1 || sh < 1 || src_w < 1.0f || src_h < 1.0f) return NULL;
+    int w = (sw + 1) / 2;
+    int h = (sh + 1) / 2;
+    if (w > sw) w = sw;
+    if (h > sh) h = sh;
     if (w < 1 || h < 1 || w > 4096 || h > 4096 || (long)w * (long)h > 2400000L || src_w < 1.0f || src_h < 1.0f) return NULL;
     const SDL_PropertiesID props = SDL_GetRendererProperties(renderer);
     if (!props) return NULL;
@@ -584,7 +590,7 @@ SDL_Texture *oracles_switch_gpu_filtered(SDL_Renderer *renderer, SDL_Texture *fr
 
     SDL_Texture *target = SDL_GetPointerProperty(props, GPU_TEXTURE, NULL);
     GLuint fbo = (GLuint)SDL_GetNumberProperty(props, GPU_FBO, 0);
-    const Sint64 key = (Sint64)w | (Sint64)h << 16;
+    const Sint64 key = (Sint64)w | (Sint64)h << 16 | (Sint64)kind << 32;
     SDL_FlushRenderer(renderer);   /* what is queued goes out first; SDL takes its GL state as changed from here */
     Saved saved;
     save(&saved);
@@ -605,7 +611,7 @@ SDL_Texture *oracles_switch_gpu_filtered(SDL_Renderer *renderer, SDL_Texture *fr
             restore(&saved);
             return NULL;
         }
-        SDL_SetTextureScaleMode(target, SDL_SCALEMODE_NEAREST);
+        SDL_SetTextureScaleMode(target, SDL_SCALEMODE_LINEAR);
         SDL_SetTextureBlendMode(target, SDL_BLENDMODE_NONE);
         gl_GenFramebuffers(1, &fbo);
         gl_BindFramebuffer(GL_FRAMEBUFFER, fbo);
@@ -640,7 +646,11 @@ SDL_Texture *oracles_switch_gpu_filtered(SDL_Renderer *renderer, SDL_Texture *fr
     gl_BindTexture(GL_TEXTURE_2D, frame_gl);
     gl_Uniform1i(p->tex, 0);
     gl_Uniform4f(p->view, src_x, src_y, (float)w / src_w, (float)h / src_h);
+    static int announced[3];
+    const int first = !announced[kind - 5];
+    if (first) { announced[kind - 5] = 1; say("first draw", kind == 5 ? "xbr" : kind == 6 ? "hq2x" : "omniscale"); }
     gl_DrawArrays(GL_TRIANGLES, 0, 3);
+    if (first) say("first draw issued", NULL);
     GLenum error = 0;
     if (checked < 300) { checked++; error = gl_GetError(); }
     restore(&saved);
