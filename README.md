@@ -62,8 +62,8 @@ The Switch build is the upstream launcher with a libnx target. SDL 3 is built fr
 
 ```
 sudo dkp-pacman -S --needed switch-dev switch-cmake switch-pkg-config switch-mesa switch-libdrm_nouveau switch-curl
-git clone -b switch-update https://github.com/Leerp-debug/top.git
-cd top
+git clone -b switch-update https://github.com/Leerp-debug/The-Oracles-Project-NX.git
+cd The-Oracles-Project-NX
 ./build_switch.sh -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DBUILD_TESTING=OFF -DORACLES_RETROACHIEVEMENTS=ON
 ```
 
@@ -201,8 +201,8 @@ La versión para Switch es el launcher original con un objetivo libnx. SDL 3 se 
 
 ```
 sudo dkp-pacman -S --needed switch-dev switch-cmake switch-pkg-config switch-mesa switch-libdrm_nouveau switch-curl
-git clone -b switch-update https://github.com/Leerp-debug/top.git
-cd top
+git clone -b switch-update https://github.com/Leerp-debug/The-Oracles-Project-NX.git
+cd The-Oracles-Project-NX
 ./build_switch.sh -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DBUILD_TESTING=OFF -DORACLES_RETROACHIEVEMENTS=ON
 ```
 
