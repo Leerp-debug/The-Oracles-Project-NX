@@ -131,7 +131,7 @@ Everything can be remapped in Controls. See [docs/PLAYING.md](docs/PLAYING.md) f
 ### Changes from The Oracles Project
 
 - `CMakeLists.txt`, `third_party/CMakeLists.txt`: the Switch build.
-- `launcher/CMakeLists.txt`, `launcher/switch/icon.jpg`: the `.nro` with its icon and `.nacp` (title, author, version 1.5.0); libcurl and extra link options.
+- `launcher/CMakeLists.txt`, `launcher/switch/icon.jpg`: the `.nro` with its icon and `.nacp` (title, author, version 1.6.0); libcurl and extra link options.
 - `launcher/main.c`, `launcher/switch_clock.c`: the launcher thread; the CPU clock left unchanged.
 - `launcher/settings.c`: `sdmc:` paths count as absolute; whole-pixel camera by default.
 - `launcher/switch_mask.c`: scanlines, CRT and LCD masks.
@@ -261,7 +261,7 @@ Todo se puede reasignar en Controls. Ver [docs/PLAYING.md](docs/PLAYING.md) para
 ### Cambios respecto a The Oracles Project
 
 - `CMakeLists.txt`, `third_party/CMakeLists.txt`: la compilación para Switch.
-- `launcher/CMakeLists.txt`, `launcher/switch/icon.jpg`: el `.nro` con su icono y `.nacp` (título, autor, versión 1.5.0); libcurl y opciones de enlace extra.
+- `launcher/CMakeLists.txt`, `launcher/switch/icon.jpg`: el `.nro` con su icono y `.nacp` (título, autor, versión 1.6.0); libcurl y opciones de enlace extra.
 - `launcher/main.c`, `launcher/switch_clock.c`: el hilo del launcher; el reloj de CPU sin cambiar.
 - `launcher/settings.c`: las rutas `sdmc:` cuentan como absolutas; cámara de píxel entero por defecto.
 - `launcher/switch_mask.c`: máscaras de scanlines, CRT y LCD.
