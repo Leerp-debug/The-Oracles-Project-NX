@@ -26,6 +26,8 @@ unmodified in an emulator core (mGBA's, or SameBoy), and a native host around it
 - **Filters** (Display → Filter): scanlines, CRT and LCD (masks over the normal renderer), smooth, and **xBR** on the GPU (OpenGL ES 3, computed at half the screen resolution). HQ2x and OmniScale are shown greyed out and cannot be chosen (see bugs).
 - **System keyboard guard:** it is not launched in applet mode (album); the launcher's own keyboard is used there.
 - **Log:** every 120 frames the log gets a `stats:` line with the time of each stage and the process memory.
+- **Settings → Saves folder:** the Switch has no folder dialog, so **Choose…** uses `sdmc:/switch/the-oracles-project-nx/saves` (created if missing) and keeps every save, savestate and mods file there; **Default** goes back to beside each ROM. Saves that were already there are copied, and what they replace goes to `Backups`.
+- **Update check** (Settings → Update check): at launch the port asks GitHub for the latest release of `Leerp-debug/The-Oracles-Project-NX` (not upstream's) and shows a notice when it is newer. It needs `cacert.pem` next to the `.nro`. For maintainers: the release tag must be a plain `vX.Y.Z` (a tag like `v1.6.0-leerp` is read as a pre-release and ignored), the release must not be marked pre-release, and `version` in `config/version.json` must be raised to the same number before building it. Only builds that already include this check will notice later releases.
 
 ### Known bugs and limits
 
@@ -165,6 +167,8 @@ sin modificar en un núcleo de emulación (el de mGBA o SameBoy), y un host nati
 - **Filtros** (Display → Filter): scanlines, CRT y LCD (máscaras sobre el renderer normal), smooth, y **xBR** en la GPU (OpenGL ES 3, calculado a la mitad de la resolución de pantalla). HQ2x y OmniScale aparecen atenuados y no se pueden elegir (ver bugs).
 - **Protección del teclado del sistema:** no se lanza en modo applet (álbum); ahí se usa el teclado propio del launcher.
 - **Log:** cada 120 fotogramas escribe una línea `stats:` con el tiempo de cada etapa y la memoria del proceso.
+- **Ajustes → Saves folder:** la Switch no tiene diálogo de carpetas, así que **Choose…** usa `sdmc:/switch/the-oracles-project-nx/saves` (se crea si falta) y guarda ahí todos los saves, savestates y archivos de mods; **Default** vuelve a junto a cada ROM. Los saves que ya existían se copian, y lo que reemplazan va a `Backups`.
+- **Aviso de actualización** (Ajustes → Update check): al arrancar, el port consulta en GitHub la última release de `Leerp-debug/The-Oracles-Project-NX` (no la de upstream) y muestra un aviso si es más nueva. Necesita `cacert.pem` junto al `.nro`. Para quien publica: el tag de la release debe ser un `vX.Y.Z` simple (uno como `v1.6.0-leerp` se lee como pre-release y se ignora), la release no debe estar marcada como pre-release, y `version` en `config/version.json` debe subirse al mismo número antes de compilarla. Solo las versiones que ya incluyen este aviso detectarán releases posteriores.
 
 ### Bugs conocidos y límites
 
