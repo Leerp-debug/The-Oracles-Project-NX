@@ -138,6 +138,11 @@ if(ORACLES_BUILD_LAUNCHER)
     if(NOT ORACLES_UPDATE_REPOSITORY MATCHES "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
         message(FATAL_ERROR "config/version.json: the repository ${ORACLES_UPDATE_REPOSITORY} is not OWNER/NAME")
     endif()
+    if(NINTENDO_SWITCH)
+        # The Switch build asks for the releases of this port, not of upstream (kept out of version.json so that merging
+        # upstream's releases never conflicts here).  Its tag must be a plain vMAJOR.MINOR.PATCH, not a pre-release.
+        set(ORACLES_UPDATE_REPOSITORY "Leerp-debug/The-Oracles-Project-NX")
+    endif()
     if(NOT ORACLES_GIT_DESCRIBE)
         find_package(Git QUIET)
         if(GIT_FOUND)

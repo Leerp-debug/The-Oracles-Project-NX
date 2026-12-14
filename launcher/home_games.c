@@ -908,6 +908,7 @@ static const OraclesHomeFanGame *fan_of_patch(OraclesHomeGames *games, const cha
  * ORACLES_SWITCH_PATCHES, and Choose looks there for the file the page wants, recognised by its SHA-1. */
 #include <dirent.h>
 #include <strings.h>
+#include <sys/stat.h>
 
 void oracles_switch_step(const char *what);   /* main.c */
 
@@ -1208,6 +1209,13 @@ static int saves_clash(const OraclesHomeGames *games, int game)
 static void choose_saves(void *opaque, struct SDL_Window *window)
 {
     const OraclesHomeGames *games = opaque;
+#ifdef __SWITCH__
+    /* No folder dialog on the Switch: the saves go to a folder of the application's own, as the ROMs are looked for in theirs. */
+    (void)window; (void)games;
+    mkdir(ORACLES_SWITCH_SAVES, 0777);
+    oracles_dialog_post(ORACLES_DIALOG_SAVES_FOLDER, -1, ORACLES_DIALOG_CHOSEN, ORACLES_SWITCH_SAVES);
+    return;
+#endif
     oracles_choose_folder(window, ORACLES_DIALOG_SAVES_FOLDER, oracles_home_games_saves_folder(games));
 }
 

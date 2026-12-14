@@ -5,10 +5,14 @@
 ### English
 - Rebased on upstream The Oracles Project 1.6.0; the Switch changes of 1.5.0-leerp are carried over unchanged.
 - The `.nro` shows version 1.6.0.
+- Settings › Saves folder works on Switch: Choose… uses `sdmc:/switch/the-oracles-project-nx/saves` (created if missing); Default goes back to beside each ROM.
+- The update check asks the releases of this port (`Leerp-debug/The-Oracles-Project-NX`); a release tag must be a plain `vX.Y.Z`.
 
 ### Español
 - Actualizado sobre The Oracles Project 1.6.0 de upstream; los cambios para Switch de la 1.5.0-leerp se mantienen sin tocar.
 - El `.nro` muestra la versión 1.6.0.
+- Settings › Saves folder funciona en Switch: Choose… usa `sdmc:/switch/the-oracles-project-nx/saves` (se crea si falta); Default vuelve a junto a cada ROM.
+- El aviso de actualización consulta las releases de este port (`Leerp-debug/The-Oracles-Project-NX`); el tag de una release debe ser un `vX.Y.Z` simple.
 
 ## 1.5.0-leerp (Switch)
 

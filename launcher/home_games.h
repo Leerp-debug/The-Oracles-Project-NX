@@ -120,6 +120,7 @@ int oracles_home_games_saves_missing(const OraclesHomeGames *games);
 #define ORACLES_SWITCH_DIR "sdmc:/switch/the-oracles-project-nx"
 #define ORACLES_SWITCH_ROMS ORACLES_SWITCH_DIR "/roms"
 #define ORACLES_SWITCH_PATCHES ORACLES_SWITCH_DIR "/patches"
+#define ORACLES_SWITCH_SAVES ORACLES_SWITCH_DIR "/saves"   /* Settings' Saves folder: there is no folder dialog on the Switch */
 /* Each ROM, European ROM and patch settings.txt does not name yet, taken from those folders when one is there. */
 void oracles_home_games_find_files(OraclesHomeGames *games);
 #endif
