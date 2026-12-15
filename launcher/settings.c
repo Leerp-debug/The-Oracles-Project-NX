@@ -1106,7 +1106,26 @@ int oracles_settings_store(const oracles_settings *s)
     if (fclose(f) != 0 || !written) { remove(temporary); return store_failed(s, "its temporary file cannot be written"); }
     /* Renamed over settings.txt in one step, which is never missing meanwhile: SDL replaces the file on Windows too
      * (MoveFileEx), where rename does not. */
+#ifdef __SWITCH__
+    /* libnx's rename does not replace a file that is there: the old settings.txt is moved aside, the new one put in its
+     * place, and the old one put back if that fails. */
+    int replaced = 0;
+    {
+        char aside[sizeof s->path + 8];
+        snprintf(aside, sizeof aside, "%s.old", s->path);
+        remove(aside);
+        const int moved = rename(s->path, aside) == 0;
+        replaced = rename(temporary, s->path) == 0;
+        if (replaced) { if (moved) remove(aside); }
+        else {
+            SDL_SetError("%s", strerror(errno));
+            if (moved) rename(aside, s->path);
+        }
+    }
+    if (replaced) {
+#else
     if (SDL_RenamePath(temporary, s->path)) {
+#endif
         if (SDL_SetAtomicInt(&unwritten, 0)) fprintf(stderr, "oracles: %s written again\n", s->path);
         return 1;
     }

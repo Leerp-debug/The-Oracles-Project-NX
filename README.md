@@ -18,6 +18,25 @@ unmodified in an emulator core (mGBA's, or SameBoy), and a native host around it
 > **No game files are included.** You need your own Oracle of Ages / Oracle of Seasons (US) ROMs. This project is not
 > affiliated with or endorsed by Nintendo.
 
+### Version 1.6.0
+
+Based on **The Oracles Project v1.6.0** by thibautbus ([upstream](https://github.com/thibautbus/top)). This port merges it with the Switch changes listed below, which are all kept.
+
+**Changes in this port**
+
+- **Saves folder on Switch.** The system folder dialog does not exist on Switch, so **Choose…** uses the fixed folder `sdmc:/switch/the-oracles-project-nx/saves` (created if missing). **Default** goes back to keeping each save next to its ROM. As upstream does, the save, its save state and the mod files are copied to the folder; replaced files go to `Backups` and a newer copy is never overwritten.
+- **`settings.txt` on Switch.** libnx's `rename` does not replace an existing file, so the old `settings.txt` is moved aside, the new one is put in place, and the old one is restored if that fails.
+- **Update notice.** The check now reads the releases of this repository (`Leerp-debug/The-Oracles-Project-NX`) instead of upstream. It shows on the home screen; on Switch pressing it shows the release address, since there is no browser. For it to appear, the release tag must be a plain `vX.Y.Z`, the release must not be marked as pre-release, `version` in `config/version.json` must match the tag when building, and `cacert.pem` must be next to the `.nro`.
+- **Version** shown by the `.nro` and the launcher: 1.6.0.
+
+**New in upstream v1.6.0** (see `README-original.md` and the [upstream repository](https://github.com/thibautbus/top) for the full list)
+
+- Cartridge › Editions: Brazilian Portuguese, Simplified Chinese, Traditional Chinese and Korean.
+- Cartridge › Advance Shop; Settings › Saves folder; Display › Panels (colour, layout, opacity, size, corner).
+- Turbo: hold R3 (or Tab on a keyboard) for double speed; set in Controls › In game › Turbo.
+- Display › Picture: Flashes › Soft, Unvisited rooms › Visited, Screen edge.
+- `--play` to start a game directly; cleaner sound with SameBoy in Accurate mode.
+
 ### What this version changes
 
 - **CPU overclock is off.** The port no longer asks for 1785 MHz; the CPU stays at the clock the system or sys-clk sets. The CMake option `ORACLES_SWITCH_OVERCLOCK` still exists, but `launcher/switch_clock.c` forces it off.
@@ -26,7 +45,6 @@ unmodified in an emulator core (mGBA's, or SameBoy), and a native host around it
 - **Filters** (Display → Filter): scanlines, CRT and LCD (masks over the normal renderer), smooth, and **xBR** on the GPU (OpenGL ES 3, computed at half the screen resolution). HQ2x and OmniScale are shown greyed out and cannot be chosen (see bugs).
 - **System keyboard guard:** it is not launched in applet mode (album); the launcher's own keyboard is used there.
 - **Log:** every 120 frames the log gets a `stats:` line with the time of each stage and the process memory.
-- **Settings → Saves folder:** the Switch has no folder dialog, so **Choose…** uses `sdmc:/switch/the-oracles-project-nx/saves` (created if missing) and keeps every save, savestate and mods file there; **Default** goes back to beside each ROM. Saves that were already there are copied, and what they replace goes to `Backups`.
 - **Update check** (Settings → Update check): at launch the port asks GitHub for the latest release of `Leerp-debug/The-Oracles-Project-NX` (not upstream's) and shows a notice when it is newer. It needs `cacert.pem` next to the `.nro`. For maintainers: the release tag must be a plain `vX.Y.Z` (a tag like `v1.6.0-leerp` is read as a pre-release and ignored), the release must not be marked pre-release, and `version` in `config/version.json` must be raised to the same number before building it. Only builds that already include this check will notice later releases.
 
 ### Known bugs and limits
@@ -106,7 +124,7 @@ sdmc:/switch/the-oracles-project-nx/
 | Moonrise Regalia 1.0.6 patch | `fcef50de31ce3e57d3e23cd846c0749e42098e08` |
 | Temple of Seasons 1.073 patch | `0646e0a8fd6830198e453fdfeeea4a0a7c01cdf4` |
 
-At start the app assigns every file it recognises; **Choose ROM** on a game's page looks again. Saves and save states go beside the ROM, in `roms/`. `settings.txt`, the language packs and the logs (`the-oracles-project-nx.log`, `steps.log`) are in `sdmc:/switch/the-oracles-project-nx/`.
+At start the app assigns every file it recognises; **Choose ROM** on a game's page looks again. Saves and save states go beside the ROM, in `roms/` (or in the Saves folder, if you set one). `settings.txt`, the language packs and the logs (`the-oracles-project-nx.log`, `steps.log`) are in `sdmc:/switch/the-oracles-project-nx/`.
 
 With both ROMs of a game in `roms/`, open its page, then **Cartridge → Language**, and choose a language.
 
@@ -159,6 +177,25 @@ sin modificar en un núcleo de emulación (el de mGBA o SameBoy), y un host nati
 > **No se incluyen archivos del juego.** Necesitas tus propias ROMs (US) de Oracle of Ages / Oracle of Seasons. Este
 > proyecto no está afiliado ni respaldado por Nintendo.
 
+### Versión 1.6.0
+
+Basada en **The Oracles Project v1.6.0** de thibautbus ([original](https://github.com/thibautbus/top)). Este port la fusiona con los cambios de Switch que figuran más abajo, que se conservan todos.
+
+**Cambios en este port**
+
+- **Saves folder en Switch.** En Switch no existe el diálogo de carpetas del sistema, así que **Choose…** usa la carpeta fija `sdmc:/switch/the-oracles-project-nx/saves` (se crea si no existe). **Default** vuelve a guardar cada save junto a su ROM. Como en el original, el save, su savestate y los archivos de mods se copian a la carpeta; lo que se reemplaza va a `Backups` y nunca se sobrescribe una copia más nueva.
+- **`settings.txt` en Switch.** El `rename` de libnx no reemplaza un archivo que ya existe, así que el `settings.txt` viejo se aparta, se pone el nuevo y se restaura el viejo si algo falla.
+- **Aviso de actualización.** La consulta ahora lee las releases de este repositorio (`Leerp-debug/The-Oracles-Project-NX`) en vez de las del original. Aparece en la pantalla de inicio; en Switch, al pulsarlo muestra la dirección de la release, porque no hay navegador. Para que aparezca, el tag de la release debe ser un `vX.Y.Z` simple, la release no debe estar marcada como pre-release, `version` en `config/version.json` debe coincidir con el tag al compilar, y `cacert.pem` debe estar junto al `.nro`.
+- **Versión** que muestran el `.nro` y el launcher: 1.6.0.
+
+**Novedades del original v1.6.0** (lista completa en `README-original.md` y en el [repositorio original](https://github.com/thibautbus/top))
+
+- Cartridge › Editions: portugués de Brasil, chino simplificado, chino tradicional y coreano.
+- Cartridge › Advance Shop; Settings › Saves folder; Display › Panels (color, disposición, opacidad, tamaño, esquina).
+- Turbo: mantén R3 (o Tab con teclado) para ir al doble de velocidad; se configura en Controls › In game › Turbo.
+- Display › Picture: Flashes › Soft, Unvisited rooms › Visited, Screen edge.
+- `--play` para arrancar un juego directamente; sonido más limpio con SameBoy en modo Accurate.
+
 ### Qué cambia esta versión
 
 - **El overclock de CPU está apagado.** El port ya no pide 1785 MHz; la CPU queda al reloj que fije el sistema o sys-clk. La opción de CMake `ORACLES_SWITCH_OVERCLOCK` sigue existiendo, pero `launcher/switch_clock.c` la fuerza a apagado.
@@ -167,7 +204,6 @@ sin modificar en un núcleo de emulación (el de mGBA o SameBoy), y un host nati
 - **Filtros** (Display → Filter): scanlines, CRT y LCD (máscaras sobre el renderer normal), smooth, y **xBR** en la GPU (OpenGL ES 3, calculado a la mitad de la resolución de pantalla). HQ2x y OmniScale aparecen atenuados y no se pueden elegir (ver bugs).
 - **Protección del teclado del sistema:** no se lanza en modo applet (álbum); ahí se usa el teclado propio del launcher.
 - **Log:** cada 120 fotogramas escribe una línea `stats:` con el tiempo de cada etapa y la memoria del proceso.
-- **Ajustes → Saves folder:** la Switch no tiene diálogo de carpetas, así que **Choose…** usa `sdmc:/switch/the-oracles-project-nx/saves` (se crea si falta) y guarda ahí todos los saves, savestates y archivos de mods; **Default** vuelve a junto a cada ROM. Los saves que ya existían se copian, y lo que reemplazan va a `Backups`.
 - **Aviso de actualización** (Ajustes → Update check): al arrancar, el port consulta en GitHub la última release de `Leerp-debug/The-Oracles-Project-NX` (no la de upstream) y muestra un aviso si es más nueva. Necesita `cacert.pem` junto al `.nro`. Para quien publica: el tag de la release debe ser un `vX.Y.Z` simple (uno como `v1.6.0-leerp` se lee como pre-release y se ignora), la release no debe estar marcada como pre-release, y `version` en `config/version.json` debe subirse al mismo número antes de compilarla. Solo las versiones que ya incluyen este aviso detectarán releases posteriores.
 
 ### Bugs conocidos y límites
@@ -238,7 +274,7 @@ sdmc:/switch/the-oracles-project-nx/
 - El juego siempre se ejecuta desde la ROM **US**; una ROM europea solo aporta los textos de otros idiomas.
 - Los SHA-1 son los de la tabla de arriba.
 
-Al arrancar, la app asigna cada archivo que reconoce; **Choose ROM** en la página de un juego vuelve a buscar. Los guardados y estados van junto a la ROM, en `roms/`. `settings.txt`, los paquetes de idioma y los logs (`the-oracles-project-nx.log`, `steps.log`) están en `sdmc:/switch/the-oracles-project-nx/`.
+Al arrancar, la app asigna cada archivo que reconoce; **Choose ROM** en la página de un juego vuelve a buscar. Los guardados y estados van junto a la ROM, en `roms/` (o en la carpeta Saves folder, si la configuras). `settings.txt`, los paquetes de idioma y los logs (`the-oracles-project-nx.log`, `steps.log`) están en `sdmc:/switch/the-oracles-project-nx/`.
 
 Con las dos ROMs de un juego en `roms/`, abre su página, luego **Cartridge → Language** y elige un idioma.
 
